@@ -276,16 +276,11 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body interf
 			return nil, fmt.Errorf("%s", errMsg)
 		}
 
-		// Fallback for non-standard error format. Log a truncated body at debug
-		// level to avoid leaking organization IDs or account metadata into logs
-		// and the audit trail, and keep the raw body out of the returned error.
-		preview := string(respBody)
-		if len(preview) > 200 {
-			preview = preview[:200] + "...[truncated]"
-		}
+		// Fallback for non-standard error format. The body is not logged because it
+		// can carry organization IDs, account metadata or echoed credentials.
 		c.logger.Debug("OpenAI API non-standard error",
 			"status", resp.StatusCode,
-			"body_preview", preview,
+			"body_length", len(respBody),
 			"method", method,
 			"path", path)
 		return nil, fmt.Errorf("API error (%d) from OpenAI", resp.StatusCode)
